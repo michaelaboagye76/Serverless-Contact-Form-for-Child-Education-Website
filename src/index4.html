@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contact Us - Bright Minds Education</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Bright Minds Education</h1>
+    <p class="intro">
+      Every child deserves the opportunity to learn, grow, and dream big.  
+      At <strong>Bright Minds Education</strong>, we focus on nurturing creativity, curiosity,  
+      and critical thinking in children through innovative learning methods.  
+    </p>
+
+    <p class="intro">
+      Whether you are a parent, teacher, or community member, we would love to hear from you.  
+      Share your thoughts, ideas, or questions with us using the form below.
+    </p>
+
+    <h2>Contact Us</h2>
+    <form id="contactForm">
+      <input type="text" name="name" placeholder="Your Name" required>
+      <input type="email" name="email" placeholder="Your Email" required>
+      <textarea name="message" placeholder="Your Message" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("contactForm");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.textContent = "Sending...";
+      status.className = "";
+
+      const data = {
+        name: form.name.value,
+        email: form.email.value,
+        message: form.message.value
+      };
+
+      try {
+        const res = await fetch("https://0q6koj3yd3.execute-api.us-east-1.amazonaws.com/prod/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        if (res.ok) {
+          status.textContent = result.message || "Message sent!";
+          status.className = "success";
+          form.reset();
+        } else {
+          status.textContent = result.error || "Error sending message.";
+          status.className = "error";
+        }
+      } catch (err) {
+        status.textContent = "Network error.";
+        status.className = "error";
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
